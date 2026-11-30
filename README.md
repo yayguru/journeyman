@@ -16,7 +16,21 @@ There is no off-chain grader and no upload form. The only way to pass a trial is
 | **Network** | Onyx testnet, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443` |
 
 <!-- DEPLOY-STATUS -->
-> **Status (30 Nov 2026):** code, tests and web app are done; the Onyx deployment goes out as soon as the deployer address `g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx` has faucet GNOT. The same flow already runs end to end on a local gnodev node at v1.8.0-rc.1, the version Onyx runs.
+> **Live on Onyx testnet since 30 Nov 2026 (block 1526887).** Real graded attempts are already on chain: a pass, a recorded failure, and a counter whose state persisted between two submissions.
+
+### Live deployment (onyx-1)
+
+| What | Path | Tx hash | Block |
+|---|---|---|---|
+| package `trialkit` | [`gno.land/p/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/trialkit`](https://onyx.testnets.gno.land/p/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/trialkit) | `OkjPpsnDh8stdrJP03hBHjssXWKGNhenqXuFKn1D46k=` | 1526887 |
+| realm `journeyman` | [`gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman`](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman) | `WmEFGa7QWSo3sgOUYmbCpiU7/dlfD7tnE8kup5hubq0=` | 1526888 |
+| realm `firststeps` (reference learner) | [`gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/firststeps`](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/firststeps) | `+VHJsGmsMORHAoE6BVIdRhudK7MxCgKi3RZctOzuEc4=` | 1526889 |
+| attempt: `firststeps.Prove` → PASS greet, first in the guild | | `nxpD+gl+3tPWUF/5SeXoDnG5JmLinT+9+Q1uzCAb29I=` | 1526907 |
+| attempt: [`badgreet`](examples/badgreet) → FAIL greet, input "Mía", want "Hello, Mía!", got "hello Mía" | | `i7yieN3cjlXXtDKNTHhUIgGLmQD3V2qDea+SPhsuWm8=` | 1526921 |
+| attempt: [`tab`](examples/tab) → PASS counter (7/7) | | `txtH5Ajfn4DVC/sDi+nPZ1uZsbkpPP677rKZ1a3lZuk=` | 1526924 |
+| attempt: `tab` again → PASS counter (4/4), state persisted | | `VkrA2QvuO44P5+2KPqFvFZQwHDMgMH8QaGTMpR12NZQ=` | 1526925 |
+
+gnoweb: [guild hall](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman) · [trial 6 page](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:trial/counter) · [player page with badge](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:player/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx) · [recent attempts](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:recent)
 
 ## Why this exists
 
@@ -46,7 +60,7 @@ Ranks: Apprentice (1 trial), Journeyman (3), Artisan (5), Master (all 7). The fi
 
 1. Install [Adena](https://adena.app), switch it to Onyx (`onyx-1`) and get free testnet GNOT at [faucet.gno.land](https://faucet.gno.land).
 2. Open https://yayguru.github.io/journeyman/, pick a trial, fix the starter code.
-3. Click **Deploy & prove**. One transaction deploys your realm (`addpkg`) and calls its `Prove`. The verdict comes back in a few seconds.
+3. Click **Deploy & prove** and approve two transactions: the first deploys your realm (`addpkg`); about 20 seconds later, once it has settled, the second calls its `Prove`. The verdict comes back right away. **Prove again** re-runs the grading (handy for the counter trial).
 
 ### With gnokey
 
@@ -79,11 +93,14 @@ gnokey maketx addpkg -pkgdir mygreet -pkgpath gno.land/r/<your-address>/mygreet 
   -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
 
+# wait ~20 s after addpkg, then:
 gnokey maketx call -pkgpath gno.land/r/<your-address>/mygreet -func Prove \
-  -gas-fee 1000000ugnot -gas-wanted 40000000 -broadcast \
+  -gas-fee 1000000ugnot -gas-wanted 40000000 -simulate skip -broadcast \
   -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 <your-key>
 # ("PASS greet (5/5 cases) · rank: Apprentice" string)
 ```
+
+On Onyx a freshly added realm can't be called for a few blocks: calling it in the same transaction or right after `addpkg` fails with `unexpected node with location …:0:0`. Wait about 20 seconds; `-simulate skip` avoids the RPC's stale simulation.
 
 Deployed code cannot change, which is part of the lesson: to retry, fix the code and deploy to a new path (`mygreet2`). Every attempt is counted.
 
@@ -140,6 +157,7 @@ gno/p/trialkit/      reusable graders, PRNG, catalog, badge (+ unit tests)
 gno/r/journeyman/    the guild realm: submit, record, render (+ 5 filetests that play full learner flows)
 gno/r/firststeps/    a reference learner realm for trial 1
 web/                 static web client (RPC reads, Adena deploys), served by GitHub Pages
+examples/            the demo learner realms used for the live attempts above
 scripts/test.sh      offline tests: builds gno v1.8.0-rc.1 (the version Onyx runs) and runs test + lint
 scripts/deploy.sh    deploys the three packages with gnokey
 ```

@@ -25,7 +25,7 @@
     <ol class="steps">
       <li><b>Pick a trial.</b> The starter realm below compiles, deploys and fails on purpose.</li>
       <li><b>Fix the function.</b> Plain Gno, which is Go with persistence.</li>
-      <li><b>Deploy &amp; prove.</b> One Adena transaction: <code>addpkg</code> your realm under <code>gno.land/r/&lt;your-address&gt;/…</code>, then call its <code>Prove</code>. Journeyman calls your function with seeded cases and records PASS or the first failure on chain.</li>
+      <li><b>Deploy &amp; prove.</b> Two Adena approvals: <code>addpkg</code> your realm under <code>gno.land/r/&lt;your-address&gt;/…</code>, then (about 20 seconds later, once it has settled) call its <code>Prove</code>. Journeyman calls your function with seeded cases and records PASS or the first failure on chain.</li>
     </ol>
     <p class="note">Why it can't be faked: only code deployed in the signer's own namespace is graded (no MsgCall, no MsgRun), and the cases are seeded by block height, realm path and attempt number, so answers can't be hard-coded.</p>
   </section>
@@ -41,6 +41,7 @@
     <div class="row">
       <button id="connect" class="btn">Connect Adena</button>
       <button id="deploy" class="btn" disabled>Deploy &amp; prove</button>
+      <button id="prove" class="btn ghost" disabled>Prove again</button>
       <span id="who" class="muted"></span>
     </div>
     <pre id="result" class="result" hidden></pre>

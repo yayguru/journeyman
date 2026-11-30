@@ -94,8 +94,9 @@ gnokey maketx addpkg -pkgdir mytrial -pkgpath ${pkgPath(a)} \\
   -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast \\
   -chainid ${CFG.chainId} -remote ${r} <your-key>
 
+# wait ~20 s after addpkg, then:
 gnokey maketx call -pkgpath ${pkgPath(a)} -func Prove \\
-  -gas-fee 1000000ugnot -gas-wanted 40000000 -broadcast \\
+  -gas-fee 1000000ugnot -gas-wanted 40000000 -simulate skip -broadcast \\
   -chainid ${CFG.chainId} -remote ${r} <your-key>`;
 }
 
@@ -120,23 +121,55 @@ function show(text, bad) {
   el.textContent = text;
 }
 
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function pkgLive(path) {
+  const body = { jsonrpc: "2.0", id: 1, method: "abci_query", params: { path: "vm/qfile", data: b64(path) } };
+  try {
+    const r = await fetch(CFG.rpc, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json();
+    const resp = j.result && j.result.response;
+    return !!(resp && !resp.Error && resp.ResponseBase && resp.ResponseBase.Data);
+  } catch (_) { return false; }
+}
+
+// Onyx only lets you call a realm a few blocks after it was added, so deploy
+// and grading are two transactions: addpkg, wait, then Prove.
 async function deploy() {
   if (!account) return;
   const name = pkgName();
   const code = $("code").value.replace(/^package \w+/, "package " + name);
   const path = pkgPath(account.address);
-  show(`Deploying ${path} and asking the guild to grade it…`);
   $("deploy").disabled = true;
   try {
+    show(`1/2 Deploying ${path}… approve the transaction in Adena.`);
     const res = await window.adena.DoContract({
-      messages: [
-        { type: "/vm.m_addpkg", value: { creator: account.address, deposit: "",
-          package: { name, path, files: [{ name: name + ".gno", body: code }, { name: "gnomod.toml", body: gnomod(account.address) }] } } },
-        { type: "/vm.m_call", value: { caller: account.address, send: "", pkg_path: path, func: "Prove", args: [] } },
-      ],
-      gasFee: 2000000,
-      gasWanted: 60000000,
-      memo: "journeyman",
+      messages: [{ type: "/vm.m_addpkg", value: { creator: account.address, deposit: "",
+        package: { name, path, files: [{ name: name + ".gno", body: code }, { name: "gnomod.toml", body: gnomod(account.address) }] } } }],
+      gasFee: 2000000, gasWanted: 40000000, memo: "journeyman deploy",
+    });
+    if (res.status !== "success") throw new Error(res.message || JSON.stringify(res));
+    show(`1/2 Deployed (tx ${res.data && res.data.hash}). Waiting for the realm to settle on chain…`);
+    for (let i = 0; i < 20 && !(await pkgLive(path)); i++) await sleep(3000);
+    await sleep(15000);
+    lastDeployed = path;
+    $("prove").disabled = false;
+    await prove();
+  } catch (e) {
+    show("Deploy failed: " + (e.message || e) + "\nIf your code did not compile, nothing was recorded. Fix it and try again.", true);
+  } finally { $("deploy").disabled = false; }
+}
+
+let lastDeployed = "";
+async function prove() {
+  if (!account || !lastDeployed) return;
+  const path = lastDeployed;
+  $("prove").disabled = true;
+  try {
+    show(`2/2 Asking the guild to grade ${path}… approve the transaction in Adena.`);
+    const res = await window.adena.DoContract({
+      messages: [{ type: "/vm.m_call", value: { caller: account.address, send: "", pkg_path: path, func: "Prove", args: [] } }],
+      gasFee: 2000000, gasWanted: 50000000, memo: "journeyman prove",
     });
     if (res.status !== "success") throw new Error(res.message || JSON.stringify(res));
     let verdict = "";
@@ -146,14 +179,19 @@ async function deploy() {
     } catch (_) { /* fall back to the player page */ }
     const page = await render("player/" + account.address);
     const fail = page.match(/> Last failure: (.*)/);
+    const name = path.split("/").pop();
     show((verdict || "Graded.") + (fail && !/PASS/.test(verdict) ? "\n" + fail[1] : "") +
       `\n\nTx ${res.data && res.data.hash}\nYour profile: ${CFG.gnoweb}/r/${CFG.addr}/journeyman:player/${account.address}` +
-      `\nDeployed code can't change: to retry, fix it and bump the package name (${name} → ${bump(name)}).`, /FAIL/.test(verdict));
+      `\nDeployed code can't change: to retry, fix it and deploy under a new name (${name} → ${bump(name)}). For the counter trial you can press Prove again.`, /FAIL/.test(verdict));
     $("pkgname").value = bump(name);
+    updateCli();
     loadHall();
   } catch (e) {
-    show("Transaction failed: " + (e.message || e) + "\nIf your code panicked or did not compile, nothing was recorded. Fix it and try again.", true);
-  } finally { $("deploy").disabled = false; }
+    const msg = e.message || String(e);
+    show("Grading failed: " + msg + (/unexpected node|not found|not available/.test(msg)
+      ? "\nThe realm is still settling on chain. Wait about 20 seconds and press Prove again."
+      : "\nIf your code panicked, nothing was recorded."), true);
+  } finally { $("prove").disabled = false; }
 }
 function bump(n) { const m = n.match(/^(.*?)(\d+)$/); return m ? m[1] + (parseInt(m[2], 10) + 1) : n + "2"; }
 
@@ -167,6 +205,7 @@ window.addEventListener("DOMContentLoaded", () => {
   $("pkgname").addEventListener("input", () => { $("code").value = $("code").value.replace(/^package \w+/, "package " + pkgName()); updateCli(); });
   $("connect").addEventListener("click", connect);
   $("deploy").addEventListener("click", deploy);
+  $("prove").addEventListener("click", prove);
   loadTrial("greet");
   loadHall();
 });
