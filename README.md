@@ -16,6 +16,7 @@ There is no off-chain grader and no upload form. The only way to pass a trial is
 | **Network** | Onyx testnet, chain id `onyx-1`, RPC `https://rpc.onyx.testnets.gno.land:443` |
 
 <!-- DEPLOY-STATUS -->
+> **Status (30 Nov 2026):** code, tests and web app are done; the Onyx deployment goes out as soon as the deployer address `g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx` has faucet GNOT. The same flow already runs end to end on a local gnodev node at v1.8.0-rc.1, the version Onyx runs.
 
 ## Why this exists
 

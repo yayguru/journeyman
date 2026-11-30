@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 set -a; source "$ENV_FILE"; set +a
 REMOTE=${REMOTE:-https://rpc.onyx.testnets.gno.land:443}
 CHAINID=${CHAINID:-onyx-1}
-GAS_FEE=${GAS_FEE:-10000000ugnot}
+GAS_FEE=${GAS_FEE:-2000000ugnot}
 ADDR=$(gnokey list --home "$GNOKEY_HOME" | grep " $GNOKEY_NAME " | grep -o 'g1[a-z0-9]\{38\}')
 echo "deployer: $ADDR  chain: $CHAINID"
 
