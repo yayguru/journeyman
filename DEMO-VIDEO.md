@@ -1,3 +1,5 @@
+> **Recorded:** https://yayguru.github.io/journeyman/demo.mp4 (2:23, 1280×720, captioned, no voice). Scripted with Playwright against the live site and gnoweb; the wallet steps use the site's `?preview=` states and are labelled as previews; the terminal segment replays a real gnokey run on onyx-1 (fizzbar, txs in the README).
+
 # Demo video script (about 2:30)
 
 Record the screen at 1080p with a voice-over. Keep it under 3 minutes. Have these tabs ready:

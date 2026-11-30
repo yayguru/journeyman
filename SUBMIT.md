@@ -19,7 +19,7 @@ Submit at: https://dorahacks.io/hackathon/gnome-tavern (Submit Build). Deadline:
 - **Deploy txs (onyx-1):** trialkit `OkjPpsnDh8stdrJP03hBHjssXWKGNhenqXuFKn1D46k=` (block 1526887) · journeyman `WmEFGa7QWSo3sgOUYmbCpiU7/dlfD7tnE8kup5hubq0=` (1526888) · firststeps `+VHJsGmsMORHAoE6BVIdRhudK7MxCgKi3RZctOzuEc4=` (1526889)
 - **Live graded attempts:** PASS `nxpD+gl+3tPWUF/5SeXoDnG5JmLinT+9+Q1uzCAb29I=` · FAIL `i7yieN3cjlXXtDKNTHhUIgGLmQD3V2qDea+SPhsuWm8=` · counter `txtH5Ajfn4DVC/sDi+nPZ1uZsbkpPP677rKZ1a3lZuk=` and `VkrA2QvuO44P5+2KPqFvFZQwHDMgMH8QaGTMpR12NZQ=`
 - **gnoweb pages:** https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:trial/counter · https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:player/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx
-- **Demo video:** <YouTube link after recording, see DEMO-VIDEO.md>
+- **Demo video:** https://yayguru.github.io/journeyman/demo.mp4 (2:23, captions, no voice)
 - **Social:** X @AnneChouj (optional)
 - **Team:** solo (OPDE)
 
@@ -64,5 +64,5 @@ Sponsored trials (GNOT bounties for the first N solvers), community trials accep
 - [x] Realm renders on Onyx gnoweb (link above)
 - [ ] Web demo loads the live board from Onyx
 - [x] README has the live demo URL and the realm path
-- [ ] Demo video uploaded (under 3 minutes), link pasted
+- [x] Demo video uploaded (under 3 minutes), link pasted
 - [ ] Project name has no "Gno" prefix (Journeyman ✔)

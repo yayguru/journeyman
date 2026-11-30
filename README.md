@@ -11,6 +11,7 @@ There is no off-chain grader and no upload form. The only way to pass a trial is
 | | |
 |---|---|
 | **Try it (web + Adena)** | https://yayguru.github.io/journeyman/ |
+| **Demo video (2:23)** | https://yayguru.github.io/journeyman/demo.mp4 |
 | **Guild hall (gnoweb)** | https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman |
 | **Realm** | `gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman` |
 | **Package** | `gno.land/p/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/trialkit` |
@@ -31,6 +32,8 @@ There is no off-chain grader and no upload form. The only way to pass a trial is
 | attempt: [`badgreet`](examples/badgreet) → FAIL greet, input "Mía", want "Hello, Mía!", got "hello Mía" | | `i7yieN3cjlXXtDKNTHhUIgGLmQD3V2qDea+SPhsuWm8=` | 1526921 |
 | attempt: [`tab`](examples/tab) → PASS counter (7/7) | | `txtH5Ajfn4DVC/sDi+nPZ1uZsbkpPP677rKZ1a3lZuk=` | 1526924 |
 | attempt: `tab` again → PASS counter (4/4), state persisted | | `VkrA2QvuO44P5+2KPqFvFZQwHDMgMH8QaGTMpR12NZQ=` | 1526925 |
+| realm [`fizzbar`](examples/fizzbar) (deployed with gnokey for the demo video) | `gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/fizzbar` | `BEt6lLV49dxeN2t7a7e7zZW9w/S8CgdVwj0aRs5EVXI=` | 1527587 |
+| attempt: `fizzbar` → PASS fizzbuzz (24/24), rank Journeyman | | `lZm+oh/Z+d9y1Bwo2YGqs4l9DJPTiYmmV0DMSO65faA=` | 1527595 |
 
 gnoweb: [guild hall](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman) · [trial 6 page](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:trial/counter) · [player page with badge](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:player/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx) · [recent attempts](https://onyx.testnets.gno.land/r/g1gw5uq9a0j2l2z4hr0fsucs4phchygwnu5jzlxx/journeyman:recent)
 
