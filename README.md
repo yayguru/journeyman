@@ -1,4 +1,6 @@
-# ⚒ Journeyman
+<p><img src="web/logo.png" alt="Journeyman hallmark" width="88"></p>
+
+# Journeyman
 
 **Learn Gno by shipping it. The chain grades your code.**
 
