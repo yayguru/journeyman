@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journeyman · learn Gno by shipping it</title>
+<meta name="description" content="On-chain coding trials for Gno. Deploy a realm, the chain grades it, earn a guild rank.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>⚒ Journeyman</h1>
+    <p class="tag">Learn Gno by shipping it. <b>The chain grades your code.</b></p>
+    <p>Write a function, deploy it as a realm in your own namespace, and the guild tests it inside the transaction with fresh cases every block. Pass trials to climb from Apprentice to Master. Fail, and you see the exact case you got wrong.</p>
+    <p class="stats" id="stats">Loading the guild from Onyx testnet…</p>
+    <p><a class="btn" href="#play">Take a trial</a> <a class="btn ghost" id="hallLink" target="_blank" rel="noopener">Open the guild hall on gnoweb</a></p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><b>Pick a trial.</b> The starter realm below compiles, deploys and fails on purpose.</li>
+      <li><b>Fix the function.</b> Plain Gno, which is Go with persistence.</li>
+      <li><b>Deploy &amp; prove.</b> One Adena transaction: <code>addpkg</code> your realm under <code>gno.land/r/&lt;your-address&gt;/…</code>, then call its <code>Prove</code>. Journeyman calls your function with seeded cases and records PASS or the first failure on chain.</li>
+    </ol>
+    <p class="note">Why it can't be faked: only code deployed in the signer's own namespace is graded (no MsgCall, no MsgRun), and the cases are seeded by block height, realm path and attempt number, so answers can't be hard-coded.</p>
+  </section>
+
+  <section id="play">
+    <h2>Take a trial</h2>
+    <div class="row">
+      <label>Trial <select id="trial"></select></label>
+      <label>Package name <input id="pkgname" value="greet1" spellcheck="false"></label>
+    </div>
+    <div id="brief" class="brief"></div>
+    <textarea id="code" spellcheck="false" rows="18"></textarea>
+    <div class="row">
+      <button id="connect" class="btn">Connect Adena</button>
+      <button id="deploy" class="btn" disabled>Deploy &amp; prove</button>
+      <span id="who" class="muted"></span>
+    </div>
+    <pre id="result" class="result" hidden></pre>
+    <details>
+      <summary>No Adena? Use gnokey instead</summary>
+      <p>Save the code as <code>mytrial/mytrial.gno</code>, add the <code>gnomod.toml</code> below, then run:</p>
+      <pre id="cli"></pre>
+      <p>Get free testnet GNOT at <a href="https://faucet.gno.land" target="_blank" rel="noopener">faucet.gno.land</a> (Onyx).</p>
+    </details>
+  </section>
+
+  <section>
+    <h2>Leaderboard</h2>
+    <div id="board" class="md">Loading…</div>
+  </section>
+
+  <section>
+    <h2>Latest attempts</h2>
+    <div id="recent" class="md">Loading…</div>
+  </section>
+
+  <section>
+    <h2>Use guild ranks in your realm</h2>
+    <pre>import "gno.land/r/<span class="addr"></span>/journeyman"
+
+// only proven builders may post
+if !journeyman.HasSolved(caller, "ledger") { panic("finish the ledger trial first") }
+rank := journeyman.RankOf(caller) // Visitor, Apprentice, Journeyman, Artisan, Master</pre>
+    <p>The graders live in a reusable package, <code>gno.land/p/<span class="addr"></span>/trialkit</code>: a deterministic PRNG, case generators and checkers you can import to grade your own challenges, hiring tests or bounties.</p>
+  </section>
+</main>
+
+<footer class="wrap muted">
+  Open source: <a href="https://github.com/yayguru/journeyman">github.com/yayguru/journeyman</a> · Runs on Gno.land Onyx testnet (onyx-1) · Built for the Gnome Tavern hackathon. Not affiliated with or endorsed by Gno.land.
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
